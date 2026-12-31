@@ -40,7 +40,8 @@
   p.cut { white-space: nowrap; overflow: hidden; }
   .i { display: grid; padding-top: 1px; }
   .ok .i { color: var(--add); } .error .i { color: var(--del); } .info .i { color: var(--link); }
-  .toast .btn { margin-top: 7px; }
+  .toast .btn { background: var(--bg4); }
+  .grow .btn { margin-top: 7px; }
   .icon { width: 20px; height: 20px; }
   /* A dot travelling along a short line: something is on its way. */
   .train { position: relative; width: 30px; height: 18px; flex: none; }

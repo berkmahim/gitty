@@ -27,6 +27,8 @@ Two things set it apart:
 - A log of the git commands Gitty ran to change your repositories.
 - Turkish and English, dark and light.
 
+![Staging single lines from a diff](docs/diff.jpg)
+
 ## Install
 
 Download the file for your system from [Releases](https://github.com/berkmahim/gitty/releases). You need [Git](https://git-scm.com); pull requests also need the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`.
