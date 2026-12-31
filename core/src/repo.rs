@@ -493,18 +493,10 @@ pub fn log(g: &Git, q: &LogQuery) -> Result<LogPage> {
     }
     let st = if q.only.is_empty() { stashes(g) } else { vec![] };
     if q.only.is_empty() {
-        for h in &q.hidden {
-            a.push(format!("--exclude={h}"));
+        for (flag, prefix) in [("--branches", "refs/heads/"), ("--remotes", "refs/remotes/"), ("--tags", "refs/tags/")] {
+            a.extend(q.hidden.iter().filter_map(|h| h.strip_prefix(prefix)).map(|h| format!("--exclude={h}")));
+            a.push(flag.into());
         }
-        a.push("--branches".into());
-        for h in &q.hidden {
-            a.push(format!("--exclude={h}"));
-        }
-        a.push("--remotes".into());
-        for h in &q.hidden {
-            a.push(format!("--exclude={h}"));
-        }
-        a.push("--tags".into());
         if g.maybe(&["rev-parse", "-q", "--verify", "HEAD"]).is_some() {
             a.push("HEAD".into());
         }

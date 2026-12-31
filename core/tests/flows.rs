@@ -208,6 +208,21 @@ fn branches_merge_and_conflicts() {
 }
 
 #[test]
+fn hiding_and_isolating_branches() {
+    let t = T::new();
+    let r = t.repo("a");
+    t.commit(&r, "f", "1\n", "one");
+    t.run(&r, json!({"do": "branch-create", "name": "x/y", "start": null, "checkout": true}));
+    t.commit(&r, "f", "2\n", "two");
+    t.run(&r, json!({"do": "checkout", "target": "main", "kind": "branch"}));
+    let n = |q: Value| t.ok("log", json!({"path": r, "query": q}))["commits"].as_array().unwrap().len();
+    assert_eq!(n(json!({"limit": 9})), 2);
+    assert_eq!(n(json!({"limit": 9, "hidden": ["refs/heads/x/y"]})), 1);
+    assert_eq!(n(json!({"limit": 9, "only": ["refs/heads/main"]})), 1);
+    assert_eq!(t.ok("log", json!({"path": r, "query": {"limit": 1}}))["more"], true);
+}
+
+#[test]
 fn switching_carries_work_along() {
     let t = T::new();
     let r = t.repo("a");
