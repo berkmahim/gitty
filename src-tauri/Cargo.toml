@@ -1,0 +1,15 @@
+[package]
+name = "gitty"
+version = "1.0.0"
+edition = "2021"
+description = "A Git client with workspaces and a repository-aware folder explorer"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+gitty-core = { path = "../core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-window-state = "2"
+serde_json = "1"
