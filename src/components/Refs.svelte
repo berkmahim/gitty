@@ -38,6 +38,8 @@
   const locals = $derived(group([...s.branches].filter((b) => match(b.name)).sort((a, b) => Number(b.current) - Number(a.current) || a.name.localeCompare(b.name)), (b) => b.name))
   const tags = $derived(s.tags.filter((x) => match(x.name)))
   let allTags = $state(false)
+  /** Rows drawn per group; the filter reaches the rest. */
+  const CAP = 150
 
   let over = $state('')
   const drag = (name: string) => ({
@@ -73,7 +75,7 @@
       {#each locals as g (g.folder)}
         {#if g.folder}{@render folder('l:' + g.folder, g.folder)}{/if}
         {#if !g.folder || isOpen('l:' + g.folder)}
-          {#each g.items as { name, item: b } (b.name)}
+          {#each g.items.slice(0, CAP) as { name, item: b } (b.name)}
             <div class="row" class:in={g.folder} class:current={b.current} class:over={over === b.name} role="button" tabindex="0" title={b.subject} {...drag(b.name)}
               onclick={() => reveal(b.sha)} ondblclick={() => b.current || checkout(b.name, 'branch')} oncontextmenu={(e) => branchMenu(e, b)} onkeydown={enter(() => reveal(b.sha))}>
               <span class="dot"></span><span class="cut grow">{name}</span>
@@ -82,6 +84,7 @@
               {#if b.behind}<small>↓{b.behind}</small>{/if}{#if b.ahead}<small>↑{b.ahead}</small>{/if}
             </div>
           {/each}
+          {#if g.items.length > CAP}<p class="none">{t(`${g.items.length - CAP} dal daha var, bulmak için yukarıdan ara.`, `${g.items.length - CAP} more. Use the filter above to find them.`)}</p>{/if}
         {/if}
       {/each}
     {/snippet}
@@ -95,12 +98,13 @@
         </div>
         {#if isOpen('r:' + r.name)}
           {#each list as g (g.folder)}
-            {#each g.items as { item: b } (b.name)}
+            {#each g.items.slice(0, CAP) as { item: b } (b.name)}
               {@const full = `${r.name}/${b.name}`}
               <div class="row in" class:over={over === full} role="button" tabindex="0" title={full} {...drag(full)} onclick={() => reveal(b.sha)} ondblclick={() => checkout(full, 'remote')} oncontextmenu={(e) => remoteBranchMenu(e, b)} onkeydown={enter(() => reveal(b.sha))}>
                 <span class="dot"></span><span class="cut grow">{b.name}</span>{@render eye(`refs/remotes/${full}`)}
               </div>
             {/each}
+            {#if g.items.length > CAP}<p class="none">{t(`${g.items.length - CAP} dal daha var, bulmak için yukarıdan ara.`, `${g.items.length - CAP} more. Use the filter above to find them.`)}</p>{/if}
           {/each}
         {/if}
       {:else}<p class="none">{t('Uzak depo yok. + ile ekle ya da Push ile GitHub’da yayınla.', 'No remotes. Add one with +, or press Push to publish to GitHub.')}</p>{/each}
